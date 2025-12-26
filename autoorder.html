@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Panel Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0a0a1a 0%, #0c1a3a 50%, #1a2b5a 100%);
+            color: #f0f8ff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Fix: Tambahkan container untuk mencegah pergeseran */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0a1a 0%, #0c1a3a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        
+        .loading-content {
+            text-align: center;
+            max-width: 500px;
+            padding: 20px;
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            color: #64b5f6;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        .loading-text {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #e3f2fd;
+            font-weight: 300;
+        }
+        
+        .loader {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            margin: 0 auto 30px;
+        }
+        
+        .loader-inner {
+            width: 100%;
+            height: 100%;
+            border: 4px solid transparent;
+            border-top: 4px solid #64b5f6;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+        }
+        
+        .loader-inner:before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 4px solid transparent;
+            border-top: 4px solid #90caf9;
+            border-radius: 50%;
+            animation: spin 2s linear infinite reverse;
+        }
+        
+        .loader-inner:after {
+            content: '';
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            right: 25px;
+            bottom: 25px;
+            border: 4px solid transparent;
+            border-top: 4px solid #bbdefb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .progress-bar {
+            width: 80%;
+            height: 6px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        
+        .progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #64b5f6, #90caf9);
+            border-radius: 10px;
+            animation: progress 6s linear forwards;
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: none;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 20px;
+        }
+        
+        .title {
+            font-size: 2.8rem;
+            color: #e3f2fd;
+            text-shadow: 0 0 15px rgba(100, 181, 246, 0.5);
+            margin-bottom: 10px;
+            font-weight: 300;
+            letter-spacing: 1px;
+        }
+        
+        .title span {
+            color: #64b5f6;
+            font-weight: 600;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #bbdefb;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+        
+        /* Menu Options */
+        .menu-options {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .menu-btn {
+            background: linear-gradient(135deg, rgba(16, 20, 40, 0.9) 0%, rgba(26, 35, 70, 0.9) 100%);
+            border: 1px solid rgba(100, 181, 246, 0.3);
+            color: #e3f2fd;
+            padding: 18px 35px;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .menu-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(100, 181, 246, 0.2);
+            border-color: #64b5f6;
+            background: linear-gradient(135deg, rgba(26, 35, 70, 0.95) 0%, rgba(36, 45, 80, 0.95) 100%);
+        }
+        
+        .menu-btn i {
+            font-size: 1.8rem;
+            color: #64b5f6;
+        }
+        
+        /* Additional Menu Options */
+        .additional-menu-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .additional-menu-card {
+            background: rgba(26, 35, 70, 0.7);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .additional-menu-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(100, 181, 246, 0.05) 100%);
+            z-index: 1;
+        }
+        
+        .additional-menu-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(100, 181, 246, 0.15);
+            border-color: rgba(100, 181, 246, 0.3);
+            background: rgba(36, 45, 80, 0.8);
+        }
+        
+        .additional-menu-icon {
+            font-size: 2.5rem;
+            color: #64b5f6;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .additional-menu-title {
+            font-size: 1.4rem;
+            color: #e3f2fd;
+            font-weight: 500;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .additional-menu-desc {
+            font-size: 1rem;
+            color: #bbdefb;
+            opacity: 0.8;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Panel Menu - Grid Horizontal */
+        .panel-menu, .script-menu, .script-wa-menu, .username-screen, .apk-payment-screen, .qris-screen, .success-screen, .dana-screen {
+            display: none;
+            background: rgba(16, 20, 40, 0.85);
+            border-radius: 16px;
+            padding: 30px;
+            margin-top: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(100, 181, 246, 0.15);
+            animation: fadeIn 0.8s ease forwards;
+            backdrop-filter: blur(10px);
+        }
+        
+        .section-title {
+            font-size: 1.9rem;
+            color: #e3f2fd;
+            margin-bottom: 25px;
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(100, 181, 246, 0.2);
+            font-weight: 400;
+            letter-spacing: 0.5px;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+        }
+        
+        .product-card {
+            background: rgba(26, 35, 70, 0.7);
+            border-radius: 12px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .product-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(100, 181, 246, 0.05) 100%);
+            z-index: 1;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(100, 181, 246, 0.15);
+            border-color: rgba(100, 181, 246, 0.3);
+            background: rgba(36, 45, 80, 0.8);
+        }
+        
+        .product-name {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #bbdefb;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .product-price {
+            font-size: 1.4rem;
+            color: #64b5f6;
+            font-weight: 600;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Script Menu Options */
+        .script-main-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .script-main-card {
+            background: rgba(26, 35, 70, 0.7);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .script-main-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(100, 181, 246, 0.05) 100%);
+            z-index: 1;
+        }
+        
+        .script-main-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(100, 181, 246, 0.15);
+            border-color: rgba(100, 181, 246, 0.3);
+            background: rgba(36, 45, 80, 0.8);
+        }
+        
+        .script-main-icon {
+            font-size: 3rem;
+            color: #64b5f6;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .script-main-title {
+            font-size: 1.6rem;
+            color: #e3f2fd;
+            font-weight: 500;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .script-main-desc {
+            font-size: 1.1rem;
+            color: #bbdefb;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Script WA Menu Options */
+        .script-wa-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        
+        .script-wa-card {
+            background: rgba(26, 35, 70, 0.7);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .script-wa-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 0%, rgba(100, 181, 246, 0.05) 100%);
+            z-index: 1;
+        }
+        
+        .script-wa-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(100, 181, 246, 0.15);
+            border-color: rgba(100, 181, 246, 0.3);
+            background: rgba(36, 45, 80, 0.8);
+        }
+        
+        .script-wa-icon {
+            font-size: 3rem;
+            color: #64b5f6;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .script-wa-title {
+            font-size: 1.6rem;
+            color: #e3f2fd;
+            font-weight: 500;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .script-wa-desc {
+            font-size: 1.1rem;
+            color: #bbdefb;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+        
+        /* Username Screen */
+        .username-form {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #bbdefb;
+            font-weight: 400;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(26, 35, 70, 0.7);
+            border: 1px solid rgba(100, 181, 246, 0.2);
+            border-radius: 10px;
+            color: #e3f2fd;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #64b5f6;
+            box-shadow: 0 0 0 3px rgba(100, 181, 246, 0.1);
+            background: rgba(36, 45, 80, 0.8);
+        }
+        
+        .form-note {
+            font-size: 0.9rem;
+            color: #90caf9;
+            opacity: 0.7;
+            margin-top: 8px;
+        }
+        
+        /* Payment Options */
+        .payment-screen, .apk-payment-screen {
+            text-align: center;
+        }
+        
+        .selected-product {
+            font-size: 1.5rem;
+            color: #bbdefb;
+            margin-bottom: 35px;
+            padding: 18px;
+            background: rgba(100, 181, 246, 0.08);
+            border-radius: 12px;
+            border-left: 4px solid #64b5f6;
+        }
+        
+        .payment-options {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .payment-btn {
+            background: linear-gradient(135deg, rgba(26, 35, 70, 0.9) 0%, rgba(36, 45, 80, 0.9) 100%);
+            border: 1px solid rgba(100, 181, 246, 0.3);
+            color: #e3f2fd;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        
+        .payment-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(100, 181, 246, 0.2);
+            border-color: #64b5f6;
+        }
+        
+        .payment-btn i {
+            font-size: 1.8rem;
+        }
+        
+        .wa-btn {
+            border-color: rgba(37, 211, 102, 0.4);
+        }
+        
+        .wa-btn:hover {
+            box-shadow: 0 12px 25px rgba(37, 211, 102, 0.2);
+            border-color: #25D366;
+        }
+        
+        .qris-btn {
+            border-color: rgba(106, 13, 173, 0.4);
+        }
+        
+        .qris-btn:hover {
+            box-shadow: 0 12px 25px rgba(106, 13, 173, 0.2);
+            border-color: #6A0DAD;
+        }
+        
+        .dana-btn {
+            border-color: rgba(0, 180, 255, 0.4);
+        }
+        
+        .dana-btn:hover {
+            box-shadow: 0 12px 25px rgba(0, 180, 255, 0.2);
+            border-color: #00B4FF;
+        }
+        
+        /* Dana Screen */
+        .dana-screen {
+            text-align: center;
+        }
+        
+        .dana-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .dana-info {
+            background: rgba(26, 35, 70, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0, 180, 255, 0.2);
+        }
+        
+        .dana-number {
+            font-size: 2rem;
+            color: #00B4FF;
+            font-weight: 600;
+            margin: 20px 0;
+            padding: 15px;
+            background: rgba(0, 180, 255, 0.1);
+            border-radius: 10px;
+            letter-spacing: 2px;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .dana-instruction {
+            color: #bbdefb;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        
+        .copy-btn {
+            background: linear-gradient(135deg, #00B4FF, #0077CC);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto 20px;
+            transition: all 0.3s ease;
+            width: 200px;
+        }
+        
+        .copy-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 180, 255, 0.3);
+        }
+        
+        /* QRIS Screen */
+        .qris-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        .qris-image {
+            width: 320px;
+            height: 320px;
+            background: rgba(26, 35, 70, 0.7);
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid rgba(100, 181, 246, 0.3);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        
+        .qris-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .qris-instruction {
+            text-align: center;
+            color: #bbdefb;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            padding: 20px;
+            background: rgba(26, 35, 70, 0.5);
+            border-radius: 12px;
+            border-left: 3px solid #64b5f6;
+        }
+        
+        .qris-warning {
+            color: #ff9800;
+            font-weight: 500;
+            margin-top: 10px;
+        }
+        
+        .countdown-timer {
+            font-size: 1.4rem;
+            color: #64b5f6;
+            font-weight: 600;
+            margin-top: 20px;
+            padding: 12px 25px;
+            background: rgba(100, 181, 246, 0.1);
+            border-radius: 10px;
+            border: 1px solid rgba(100, 181, 246, 0.2);
+        }
+        
+        /* Success Screen */
+        .success-content {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .success-header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+        
+        .success-icon {
+            font-size: 4.5rem;
+            color: #4caf50;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(76, 175, 80, 0.5);
+        }
+        
+        .success-title {
+            font-size: 2.2rem;
+            color: #e3f2fd;
+            font-weight: 400;
+        }
+        
+        .account-details {
+            background: rgba(26, 35, 70, 0.7);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 35px;
+            border: 1px solid rgba(100, 181, 246, 0.2);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .account-section {
+            margin-bottom: 30px;
+        }
+        
+        .account-section:last-child {
+            margin-bottom: 0;
+        }
+        
+        .section-header {
+            font-size: 1.4rem;
+            color: #64b5f6;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+        
+        .account-info {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+        }
+        
+        .info-item {
+            background: rgba(36, 45, 80, 0.7);
+            padding: 16px;
+            border-radius: 10px;
+            border-left: 3px solid #64b5f6;
+            transition: all 0.3s ease;
+        }
+        
+        .info-item:hover {
+            background: rgba(46, 55, 90, 0.8);
+            transform: translateY(-3px);
+        }
+        
+        .info-label {
+            font-size: 0.9rem;
+            color: #90caf9;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 400;
+        }
+        
+        .info-value {
+            font-size: 1.2rem;
+            color: #e3f2fd;
+            font-weight: 500;
+            word-break: break-all;
+        }
+        
+        .server-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(36, 45, 80, 0.7);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border-top: 3px solid #64b5f6;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #90caf9;
+            margin-bottom: 5px;
+        }
+        
+        .stat-value {
+            font-size: 1.3rem;
+            color: #4caf50;
+            font-weight: 600;
+        }
+        
+        .rules-list {
+            list-style-type: none;
+            padding-left: 10px;
+        }
+        
+        .rules-list li {
+            margin-bottom: 12px;
+            color: #bbdefb;
+            position: relative;
+            padding-left: 30px;
+            line-height: 1.5;
+        }
+        
+        .rules-list li:before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: #64b5f6;
+            font-size: 1.2rem;
+        }
+        
+        .login-button {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #64b5f6, #2196f3);
+            color: #0a0a1a;
+            text-align: center;
+            padding: 18px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(33, 150, 243, 0.3);
+        }
+        
+        .login-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(33, 150, 243, 0.4);
+            background: linear-gradient(135deg, #2196f3, #1976d2);
+        }
+        
+        /* Back Button */
+        .back-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(100, 181, 246, 0.2);
+            color: #bbdefb;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            backdrop-filter: blur(10px);
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateX(-5px);
+            border-color: rgba(100, 181, 246, 0.3);
+        }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: rgba(16, 20, 40, 0.95);
+            border-left: 4px solid #64b5f6;
+            padding: 18px 28px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            display: none;
+            align-items: center;
+            gap: 18px;
+            z-index: 1000;
+            animation: slideIn 0.3s ease forwards;
+            backdrop-filter: blur(10px);
+            max-width: 400px;
+        }
+        
+        .notification i {
+            font-size: 1.6rem;
+            color: #64b5f6;
+        }
+        
+        .notification-text {
+            font-size: 1.1rem;
+            color: #e3f2fd;
+        }
+        
+        /* Animations */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes progress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .products-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .additional-menu-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .server-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .menu-options, .payment-options {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .menu-btn, .payment-btn {
+                width: 100%;
+                max-width: 320px;
+                justify-content: center;
+            }
+            
+            .products-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .additional-menu-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .script-main-options, .script-wa-options {
+                grid-template-columns: 1fr;
+            }
+            
+            .account-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .server-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .title {
+                font-size: 2.2rem;
+            }
+            
+            .notification {
+                left: 20px;
+                right: 20px;
+                bottom: 15px;
+                max-width: none;
+            }
+            
+            .qris-image {
+                width: 280px;
+                height: 280px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .qris-image {
+                width: 250px;
+                height: 250px;
+            }
+            
+            .title {
+                font-size: 1.9rem;
+            }
+            
+            .menu-btn, .payment-btn {
+                padding: 16px 25px;
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease forwards;
+        }
+        
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="logo">
+                <i class="fas fa-server"></i>
+            </div>
+            <div class="loader">
+                <div class="loader-inner"></div>
+            </div>
+            <div class="loading-text">Initializing Premium Panel...</div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-info-circle"></i>
+        <div class="notification-text" id="notificationText">PRODUK INI BELUM TERSEDIA</div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="container">
+            <header id="mainHeader">
+                <h1 class="title"><span>PREMIUM</span> PANEL STORE</h1>
+                <p class="subtitle">Pilih menu di bawah untuk memulai transaksi</p>
+            </header>
+            
+            <div class="menu-options" id="mainMenu">
+                <button class="menu-btn" id="panelMenuBtn">
+                    <i class="fas fa-th-large"></i>
+                    <span>PANEL MENU</span>
+                </button>
+                <button class="menu-btn" id="scriptMenuBtn">
+                    <i class="fas fa-code"></i>
+                    <span>SCRIPT MENU</span>
+                </button>
+            </div>
+            
+            <!-- Additional Menu Options - DIPERBAIKI: Hanya RESELLER dan ADMIN -->
+            <div class="additional-menu-options" id="additionalMenu">
+                <div class="additional-menu-card" id="resellerPanelBtn">
+                    <div class="additional-menu-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <div class="additional-menu-title">RESELLER PANEL</div>
+                    <div class="additional-menu-desc">Panel khusus untuk reseller</div>
+                </div>
+                
+                <div class="additional-menu-card" id="adminPanelBtn">
+                    <div class="additional-menu-icon">
+                        <i class="fas fa-user-shield"></i>
+                    </div>
+                    <div class="additional-menu-title">ADMIN PANEL</div>
+                    <div class="additional-menu-desc">Panel dengan hak akses admin</div>
+                </div>
+            </div>
+            
+            <!-- Panel Menu -->
+            <div class="panel-menu" id="panelMenu">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">PANEL MENU</h2>
+                    <button class="back-btn" id="backFromPanelBtn">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Produk akan dimuat dengan JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Username Screen -->
+            <div class="username-screen" id="usernameScreen">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">MASUKKAN USERNAME</h2>
+                    <button class="back-btn" id="backFromUsernameBtn">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+                <div class="username-form">
+                    <div class="form-group">
+                        <label class="form-label" for="usernameInput">Username</label>
+                        <input type="text" id="usernameInput" class="form-input" placeholder="Masukkan username Anda" required>
+                        <div class="form-note">Username akan digunakan untuk login ke panel Anda</div>
+                    </div>
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="payment-btn" id="submitUsernameBtn">
+                            <i class="fas fa-check"></i>
+                            <span>LANJUTKAN PEMBAYARAN</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Payment Screen -->
+            <div class="payment-screen" id="paymentScreen">
+                <h2 class="section-title">METODE PEMBAYARAN</h2>
+                <div class="selected-product" id="selectedProduct">1GB - Rp 1.000</div>
+                <div class="payment-options">
+                    <button class="payment-btn wa-btn" id="buyViaWa">
+                        <i class="fab fa-whatsapp"></i>
+                        <span>BUY VIA WA</span>
+                    </button>
+                    <button class="payment-btn" id="buyViaApk">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>BUY VIA APK</span>
+                    </button>
+                </div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="back-btn" id="backFromPaymentBtn">
+                        <i class="fas fa-arrow-left"></i> Kembali ke Panel Menu
+                    </button>
+                </div>
+            </div>
+            
+            <!-- APK Payment Screen -->
+            <div class="apk-payment-screen" id="apkPaymentScreen">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">METODE PEMBAYARAN APK</h2>
+                    <button class="back-btn" id="backFromApkPaymentBtn">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+                <div class="selected-product" id="apkSelectedProduct">1GB - Rp 1.000</div>
+                <div class="payment-options">
+                    <button class="payment-btn qris-btn" id="buyViaQris">
+                        <i class="fas fa-qrcode"></i>
+                        <span>QRIS</span>
+                    </button>
+                    <button class="payment-btn dana-btn" id="buyViaDana">
+                        <i class="fas fa-wallet"></i>
+                        <span>DANA</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Dana Screen -->
+            <div class="dana-screen" id="danaScreen">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">PEMBAYARAN DANA</h2>
+                    <button class="back-btn" id="backFromDanaBtn">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+                <div class="selected-product" id="danaSelectedProduct">1GB - Rp 1.000</div>
+                <div class="dana-container">
+                    <div class="dana-info">
+                        <h3 style="color: #00B4FF; margin-bottom: 15px;">Nomor DANA</h3>
+                        <div class="dana-number" id="danaNumber">0858 1456 1379</div>
+                        <div class="dana-instruction">
+                            <p>1. Buka aplikasi DANA di smartphone Anda</p>
+                            <p>2. Pilih menu "Kirim" atau "Transfer"</p>
+                            <p>3. Masukkan nomor DANA di atas</p>
+                            <p>4. Transfer sesuai nominal produk yang dipilih</p>
+                            <p>5. Konfirmasi pembayaran via WhatsApp</p>
+                        </div>
+                        <button class="copy-btn" id="copyDanaBtn">
+                            <i class="fas fa-copy"></i> Salin Nomor
+                        </button>
+                        <div style="text-align: center; margin-top: 20px;">
+                            <button class="payment-btn wa-btn" id="confirmDanaPaymentBtn">
+                                <i class="fab fa-whatsapp"></i>
+                                <span>KONFIRMASI PEMBAYARAN</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- QRIS Screen -->
+            <div class="qris-screen" id="qrisScreen">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">PEMBAYARAN QRIS</h2>
+                    <button class="back-btn" id="backFromQrisBtn">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+                <div class="selected-product" id="qrisSelectedProduct">1GB - Rp 1.000</div>
+                <div class="qris-container">
+                    <div class="qris-image" id="qrisImage">
+                        <!-- QRIS image akan dimuat di sini -->
+                    </div>
+                    <div class="qris-instruction">
+                        <p>Silakan scan QR Code di atas untuk melakukan pembayaran</p>
+                        <p><strong>TIDAK PERLU ISI NOMINAL - LANGSUNG BAYAR SAJA</strong></p>
+                        <p>Pembayaran akan diproses secara otomatis setelah berhasil</p>
+                        <div class="qris-warning">
+                            <i class="fas fa-exclamation-circle"></i>
+                            Pastikan Anda membayar sesuai nominal produk yang dipilih
+                        </div>
+                        <div class="countdown-timer" id="countdownTimer">Proses otomatis dalam: 60 detik</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Success Screen -->
+            <div class="success-screen" id="successScreen">
+                <div class="success-content">
+                    <div class="success-header">
+                        <div class="success-icon">
+                            <i class="fas fa-lock"></i>
+                        </div>
+                        <h1 class="success-title">🔐 Sukses Created Panel!</h1>
+                    </div>
+                    
+                    <div class="account-details">
+                        <div class="account-section">
+                            <h3 class="section-header">
+                                <i class="fas fa-user"></i>
+                                <span>Informasi Akun</span>
+                            </h3>
+                            <div class="account-info" id="accountInfo">
+                                <!-- Informasi akun akan dimuat di sini -->
+                            </div>
+                        </div>
+                        
+                        <div class="account-section">
+                            <h3 class="section-header">
+                                <i class="fas fa-server"></i>
+                                <span>⚙️ Spesifikasi Server</span>
+                            </h3>
+                            <div class="server-stats" id="serverStats">
+                                <!-- Statistik server akan dimuat di sini -->
+                            </div>
+                        </div>
+                        
+                        <div class="account-section">
+                            <h3 class="section-header">
+                                <i class="fas fa-globe"></i>
+                                <span>🌐 Akun Panel</span>
+                            </h3>
+                            <div class="account-info" id="panelAccountInfo">
+                                <!-- Informasi panel akan dimuat di sini -->
+                            </div>
+                        </div>
+                        
+                        <div class="account-section">
+                            <h3 class="section-header">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <span>⚠️ Rules Panel</span>
+                            </h3>
+                            <ul class="rules-list">
+                                <li>Sensor domain</li>
+                                <li>No DDOS/Share Free</li>
+                                <li>Garansi 15 hari</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <a href="#" class="login-button" id="loginButton" target="_blank">
+                        <i class="fas fa-sign-in-alt"></i> Login ke Panel
+                    </a>
+                    
+                    <div style="text-align: center; margin-top: 30px;">
+                        <button class="back-btn" id="backToMainFromSuccessBtn">
+                            <i class="fas fa-home"></i> Kembali ke Menu Utama
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Script Menu -->
+            <div class="script-menu" id="scriptMenu">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">SCRIPT MENU</h2>
+                    <button class="back-btn" id="backFromScriptBtn">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+                <div class="script-main-options" id="scriptMainOptions">
+                    <!-- Opsi script utama akan dimuat dengan JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Script WA Menu -->
+            <div class="script-wa-menu" id="scriptWAMenu">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <h2 class="section-title" style="margin-bottom: 0;">SCRIPT VIA WHATSAPP</h2>
+                    <button class="back-btn" id="backFromScriptWABtn">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+                <div class="script-wa-options" id="scriptWAOptions">
+                    <!-- Opsi script WA akan dimuat dengan JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Data produk dengan spesifikasi lengkap sesuai harga
+        const products = [
+            { 
+                name: "1GB", 
+                price: "1K", 
+                ram: "1GB",
+                cpu: "1 Core",
+                disk: "5GB",
+                cpuLoad: "15%",
+                memory: "35%",
+                diskUsage: "20%"
+            },
+            { 
+                name: "2GB", 
+                price: "2K", 
+                ram: "2GB",
+                cpu: "1 Core",
+                disk: "10GB",
+                cpuLoad: "18%",
+                memory: "40%",
+                diskUsage: "25%"
+            },
+            { 
+                name: "3GB", 
+                price: "3K", 
+                ram: "3GB",
+                cpu: "2 Core",
+                disk: "15GB",
+                cpuLoad: "20%",
+                memory: "45%",
+                diskUsage: "30%"
+            },
+            { 
+                name: "4GB", 
+                price: "4K", 
+                ram: "4GB",
+                cpu: "2 Core",
+                disk: "20GB",
+                cpuLoad: "22%",
+                memory: "50%",
+                diskUsage: "35%"
+            },
+            { 
+                name: "5GB", 
+                price: "5K", 
+                ram: "5GB",
+                cpu: "2 Core",
+                disk: "25GB",
+                cpuLoad: "25%",
+                memory: "55%",
+                diskUsage: "40%"
+            },
+            { 
+                name: "6GB", 
+                price: "6K", 
+                ram: "6GB",
+                cpu: "3 Core",
+                disk: "30GB",
+                cpuLoad: "28%",
+                memory: "60%",
+                diskUsage: "45%"
+            },
+            { 
+                name: "7GB", 
+                price: "7K", 
+                ram: "7GB",
+                cpu: "3 Core",
+                disk: "35GB",
+                cpuLoad: "30%",
+                memory: "65%",
+                diskUsage: "50%"
+            },
+            { 
+                name: "8GB", 
+                price: "8K", 
+                ram: "8GB",
+                cpu: "4 Core",
+                disk: "40GB",
+                cpuLoad: "32%",
+                memory: "70%",
+                diskUsage: "55%"
+            },
+            { 
+                name: "9GB", 
+                price: "9K", 
+                ram: "9GB",
+                cpu: "4 Core",
+                disk: "45GB",
+                cpuLoad: "35%",
+                memory: "75%",
+                diskUsage: "60%"
+            },
+            { 
+                name: "10GB", 
+                price: "10K", 
+                ram: "10GB",
+                cpu: "4 Core",
+                disk: "50GB",
+                cpuLoad: "38%",
+                memory: "80%",
+                diskUsage: "65%"
+            },
+            { 
+                name: "UNLIMITED", 
+                price: "12K", 
+                ram: "Unlimited",
+                cpu: "Unlimited",
+                disk: "Unlimited",
+                cpuLoad: "5%",
+                memory: "10%",
+                diskUsage: "5%"
+            }
+        ];
+        
+        // Data script menu utama
+        const scriptMainOptions = [
+            { 
+                title: "SCRIPT VIA WHATSAPP", 
+                icon: "fab fa-whatsapp",
+                desc: "Script melalui WhatsApp" 
+            },
+            { 
+                title: "SCRIPT VIA TELEGRAM", 
+                icon: "fab fa-telegram",
+                desc: "COMING SOON" 
+            }
+        ];
+        
+        // Data script WA menu - DIPERBAIKI: Hanya 1 link download langsung
+        const scriptWAOptions = [
+            { 
+                title: "SC JAGA GRUP/MD", 
+                icon: "fas fa-shield-alt",
+                desc: "Script untuk menjaga grup atau MD",
+                type: "md",
+                // Hanya 1 link langsung download, tanpa panduan
+                downloadUrl: "https://www.mediafire.com/file/49fhrok39tv54oz/hydro-master_%25282%2529.zip/file"
+            },
+            { 
+                title: "SC BUG WHATSAPP", 
+                icon: "fas fa-bug",
+                desc: "Script bug WhatsApp",
+                type: "bug",
+                // Untuk bug, tetap 2 link
+                downloadUrl1: "https://www.mediafire.com/file/egdfpecitb0r5ud/Flixce_Strom_Version_6.zip/file",
+                downloadUrl2: "https://www.mediafire.com/file/hxr6e3shlmyotjm/SC+BUGXXXTENTACION+By+Setto+Official.zip/file",
+                password: "sedoganteng",
+                node: "23"
+            }
+        ];
+        
+        // Data domain untuk login panel
+        const panelDomains = [
+            "balzzdev.naell.cloud",
+            "panel.balzzdev.my.id",
+            "naelpanel.cloud",
+            "unli.naeldev.my.id",
+            "premium.naelhost.my.id"
+        ];
+        
+        // URL QRIS BARU
+        const qrisImageUrl = "https://i.ibb.co.com/1fgVTDF0/IMG-20251225-185114.jpg";
+        
+        // Nomor DANA - DIPERBAIKI: Menggunakan nomor yang diberikan
+        const danaNumber = "085814561379";
+        
+        // Variabel global
+        let selectedProduct = null;
+        let selectedUsername = "";
+        let countdownInterval = null;
+        
+        // Elemen DOM
+        const loadingScreen = document.getElementById('loadingScreen');
+        const mainContent = document.getElementById('mainContent');
+        const mainHeader = document.getElementById('mainHeader');
+        const mainMenu = document.getElementById('mainMenu');
+        const additionalMenu = document.getElementById('additionalMenu');
+        const panelMenuBtn = document.getElementById('panelMenuBtn');
+        const scriptMenuBtn = document.getElementById('scriptMenuBtn');
+        const panelMenu = document.getElementById('panelMenu');
+        const scriptMenu = document.getElementById('scriptMenu');
+        const scriptWAMenu = document.getElementById('scriptWAMenu');
+        const usernameScreen = document.getElementById('usernameScreen');
+        const usernameInput = document.getElementById('usernameInput');
+        const submitUsernameBtn = document.getElementById('submitUsernameBtn');
+        const paymentScreen = document.getElementById('paymentScreen');
+        const apkPaymentScreen = document.getElementById('apkPaymentScreen');
+        const danaScreen = document.getElementById('danaScreen');
+        const danaNumberElement = document.getElementById('danaNumber');
+        const danaSelectedProductElement = document.getElementById('danaSelectedProduct');
+        const qrisScreen = document.getElementById('qrisScreen');
+        const successScreen = document.getElementById('successScreen');
+        const productsGrid = document.getElementById('productsGrid');
+        const scriptMainOptionsContainer = document.getElementById('scriptMainOptions');
+        const scriptWAOptionsContainer = document.getElementById('scriptWAOptions');
+        const selectedProductElement = document.getElementById('selectedProduct');
+        const apkSelectedProductElement = document.getElementById('apkSelectedProduct');
+        const qrisSelectedProductElement = document.getElementById('qrisSelectedProduct');
+        const qrisImage = document.getElementById('qrisImage');
+        const countdownTimer = document.getElementById('countdownTimer');
+        const accountInfo = document.getElementById('accountInfo');
+        const serverStats = document.getElementById('serverStats');
+        const panelAccountInfo = document.getElementById('panelAccountInfo');
+        const loginButton = document.getElementById('loginButton');
+        const buyViaWa = document.getElementById('buyViaWa');
+        const buyViaApk = document.getElementById('buyViaApk');
+        const buyViaQris = document.getElementById('buyViaQris');
+        const buyViaDana = document.getElementById('buyViaDana');
+        const copyDanaBtn = document.getElementById('copyDanaBtn');
+        const confirmDanaPaymentBtn = document.getElementById('confirmDanaPaymentBtn');
+        const backFromPanelBtn = document.getElementById('backFromPanelBtn');
+        const backFromUsernameBtn = document.getElementById('backFromUsernameBtn');
+        const backFromPaymentBtn = document.getElementById('backFromPaymentBtn');
+        const backFromApkPaymentBtn = document.getElementById('backFromApkPaymentBtn');
+        const backFromDanaBtn = document.getElementById('backFromDanaBtn');
+        const backFromQrisBtn = document.getElementById('backFromQrisBtn');
+        const backToMainFromSuccessBtn = document.getElementById('backToMainFromSuccessBtn');
+        const backFromScriptBtn = document.getElementById('backFromScriptBtn');
+        const backFromScriptWABtn = document.getElementById('backFromScriptWABtn');
+        const resellerPanelBtn = document.getElementById('resellerPanelBtn');
+        const adminPanelBtn = document.getElementById('adminPanelBtn');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        
+        // Simulasi loading awal selama 6 detik
+        setTimeout(() => {
+            loadingScreen.style.opacity = '0';
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+                mainContent.style.display = 'block';
+                mainContent.classList.add('fade-in');
+            }, 500);
+        }, 6000);
+        
+        // Fungsi untuk menampilkan notifikasi
+        function showNotification(message) {
+            notificationText.textContent = message;
+            notification.style.display = 'flex';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Fungsi untuk menampilkan loading screen
+        function showLoadingScreen(seconds, callback) {
+            // Simpan konten yang sedang aktif
+            const activeContent = document.querySelector('.main-content > :not(.hidden)');
+            
+            // Buat loading screen
+            const loadingScreen = document.createElement('div');
+            loadingScreen.className = 'loading-screen';
+            loadingScreen.style.zIndex = '9998';
+            loadingScreen.style.opacity = '1';
+            
+            loadingScreen.innerHTML = `
+                <div class="loading-content">
+                    <div class="logo">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div class="loader">
+                        <div class="loader-inner"></div>
+                    </div>
+                    <div class="loading-text">Memuat script...</div>
+                    <div class="progress-bar">
+                        <div class="progress" style="animation: progress ${seconds}s linear forwards;"></div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(loadingScreen);
+            
+            setTimeout(() => {
+                document.body.removeChild(loadingScreen);
+                if (callback) callback();
+            }, seconds * 1000);
+        }
+        
+        // Fungsi untuk menampilkan produk dalam grid horizontal
+        function loadProducts() {
+            productsGrid.innerHTML = '';
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">Rp ${product.price}</div>
+                `;
+                
+                productCard.addEventListener('click', () => {
+                    selectedProduct = product;
+                    showUsernameScreen();
+                });
+                
+                productsGrid.appendChild(productCard);
+            });
+        }
+        
+        // Fungsi untuk menampilkan opsi script utama
+        function loadScriptMainOptions() {
+            scriptMainOptionsContainer.innerHTML = '';
+            
+            scriptMainOptions.forEach(option => {
+                const scriptCard = document.createElement('div');
+                scriptCard.className = 'script-main-card';
+                
+                // Tentukan action berdasarkan opsi
+                let clickAction;
+                if (option.title === "SCRIPT VIA WHATSAPP") {
+                    clickAction = () => {
+                        showLoadingScreen(3, () => {
+                            showScriptWAMenu();
+                        });
+                    };
+                } else if (option.title === "SCRIPT VIA TELEGRAM") {
+                    clickAction = () => {
+                        showNotification("COMING SOON");
+                    };
+                }
+                
+                scriptCard.innerHTML = `
+                    <div class="script-main-icon">
+                        <i class="${option.icon}"></i>
+                    </div>
+                    <div class="script-main-title">${option.title}</div>
+                    <div class="script-main-desc">${option.desc}</div>
+                `;
+                
+                scriptCard.addEventListener('click', clickAction);
+                
+                scriptMainOptionsContainer.appendChild(scriptCard);
+            });
+        }
+        
+        // Fungsi untuk menampilkan opsi script WA - DIPERBAIKI: Langsung download
+        function loadScriptWAOptions() {
+            scriptWAOptionsContainer.innerHTML = '';
+            
+            scriptWAOptions.forEach(option => {
+                const scriptCard = document.createElement('div');
+                scriptCard.className = 'script-wa-card';
+                
+                scriptCard.innerHTML = `
+                    <div class="script-wa-icon">
+                        <i class="${option.icon}"></i>
+                    </div>
+                    <div class="script-wa-title">${option.title}</div>
+                    <div class="script-wa-desc">${option.desc}</div>
+                `;
+                
+                // Untuk MD: Langsung download tanpa halaman detail
+                if (option.type === "md") {
+                    scriptCard.addEventListener('click', () => {
+                        // Langsung buka link download
+                        window.open(option.downloadUrl, '_blank');
+                    });
+                }
+                // Untuk BUG: Tampilkan notifikasi dengan password dan node
+                else if (option.type === "bug") {
+                    scriptCard.addEventListener('click', () => {
+                        showNotification(`PASSWORD: ${option.password} | NODE: ${option.node}`);
+                        // Juga buka link download
+                        window.open(option.downloadUrl1, '_blank');
+                        setTimeout(() => {
+                            window.open(option.downloadUrl2, '_blank');
+                        }, 500);
+                    });
+                }
+                
+                scriptWAOptionsContainer.appendChild(scriptCard);
+            });
+        }
+        
+        // Fungsi untuk menyembunyikan semua layar
+        function hideAllScreens() {
+            mainHeader.classList.add('hidden');
+            mainMenu.classList.add('hidden');
+            additionalMenu.classList.add('hidden');
+            panelMenu.style.display = 'none';
+            scriptMenu.style.display = 'none';
+            scriptWAMenu.style.display = 'none';
+            usernameScreen.style.display = 'none';
+            paymentScreen.style.display = 'none';
+            apkPaymentScreen.style.display = 'none';
+            danaScreen.style.display = 'none';
+            qrisScreen.style.display = 'none';
+            successScreen.style.display = 'none';
+            
+            // Hentikan countdown jika sedang berjalan
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+        }
+        
+        // Fungsi untuk kembali ke menu utama
+        function backToMainMenu() {
+            hideAllScreens();
+            mainHeader.classList.remove('hidden');
+            mainMenu.classList.remove('hidden');
+            additionalMenu.classList.remove('hidden');
+        }
+        
+        // Fungsi untuk menampilkan panel menu
+        function showPanelMenu() {
+            hideAllScreens();
+            panelMenu.style.display = 'block';
+        }
+        
+        // Fungsi untuk menampilkan username screen
+        function showUsernameScreen() {
+            hideAllScreens();
+            usernameScreen.style.display = 'block';
+            usernameInput.value = "";
+            usernameInput.focus();
+        }
+        
+        // Fungsi untuk menampilkan payment screen
+        function showPaymentScreen() {
+            hideAllScreens();
+            paymentScreen.style.display = 'block';
+            selectedProductElement.textContent = `${selectedProduct.name} - Rp ${selectedProduct.price}`;
+        }
+        
+        // Fungsi untuk menampilkan APK payment screen
+        function showApkPaymentScreen() {
+            hideAllScreens();
+            apkPaymentScreen.style.display = 'block';
+            apkSelectedProductElement.textContent = `${selectedProduct.name} - Rp ${selectedProduct.price}`;
+        }
+        
+        // Fungsi untuk menampilkan Dana screen
+        function showDanaScreen() {
+            hideAllScreens();
+            danaScreen.style.display = 'block';
+            danaSelectedProductElement.textContent = `${selectedProduct.name} - Rp ${selectedProduct.price}`;
+            danaNumberElement.textContent = danaNumber;
+        }
+        
+        // Fungsi untuk menampilkan QRIS screen dengan gambar QRIS baru
+        function showQrisScreen() {
+            hideAllScreens();
+            qrisScreen.style.display = 'block';
+            qrisSelectedProductElement.textContent = `${selectedProduct.name} - Rp ${selectedProduct.price}`;
+            
+            // Tampilkan QRIS image dari URL baru
+            qrisImage.innerHTML = `
+                <img src="${qrisImageUrl}" alt="QRIS Code" onerror="this.onerror=null; this.src='https://i.ibb.co.com/1fgVTDF0/IMG-20251225-185114.jpg';">
+            `;
+            
+            // Mulai countdown
+            startCountdown(60);
+        }
+        
+        // Fungsi untuk memulai countdown
+        function startCountdown(seconds) {
+            let timeLeft = seconds;
+            
+            countdownTimer.textContent = `Proses otomatis dalam: ${timeLeft} detik`;
+            
+            countdownInterval = setInterval(() => {
+                timeLeft--;
+                countdownTimer.textContent = `Proses otomatis dalam: ${timeLeft} detik`;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    showSuccessScreen();
+                }
+            }, 1000);
+        }
+        
+        // Fungsi untuk menghasilkan password acak
+        function generatePassword(username) {
+            const randomNum = Math.floor(Math.random() * 100);
+            const randomChars = 'abcdefghijklmnopqrstuvwxyz';
+            const randomChar = randomChars[Math.floor(Math.random() * randomChars.length)];
+            return `${username}${randomChar}${randomNum}`;
+        }
+        
+        // Fungsi untuk mendapatkan domain acak
+        function getRandomDomain() {
+            const randomIndex = Math.floor(Math.random() * panelDomains.length);
+            return panelDomains[randomIndex];
+        }
+        
+        // Fungsi untuk menghasilkan ID acak
+        function generateId() {
+            return Math.floor(Math.random() * 100) + 1;
+        }
+        
+        // Fungsi untuk menghasilkan email berdasarkan username
+        function generateEmail(username) {
+            return `${username}@unli.nael`;
+        }
+        
+        // Fungsi untuk menampilkan success screen dengan spesifikasi server
+        function showSuccessScreen() {
+            hideAllScreens();
+            successScreen.style.display = 'block';
+            
+            // Generate informasi akun
+            const password = generatePassword(selectedUsername);
+            const domain = getRandomDomain();
+            const id = generateId();
+            const email = generateEmail(selectedUsername);
+            const loginUrl = `https://${domain}`;
+            
+            // Isi informasi akun
+            accountInfo.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">Name</div>
+                    <div class="info-value">${selectedUsername}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">${email}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">ID</div>
+                    <div class="info-value">${id}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Paket</div>
+                    <div class="info-value">${selectedProduct.name}</div>
+                </div>
+            `;
+            
+            // Isi statistik server sesuai produk
+            serverStats.innerHTML = `
+                <div class="stat-item">
+                    <div class="stat-label">CPU</div>
+                    <div class="stat-value">${selectedProduct.cpu}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">RAM</div>
+                    <div class="stat-value">${selectedProduct.ram}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">DISK</div>
+                    <div class="stat-value">${selectedProduct.disk}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">CPU LOAD</div>
+                    <div class="stat-value">${selectedProduct.cpuLoad}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">MEMORY</div>
+                    <div class="stat-value">${selectedProduct.memory}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">DISK USAGE</div>
+                    <div class="stat-value">${selectedProduct.diskUsage}</div>
+                </div>
+            `;
+            
+            // Isi informasi panel
+            panelAccountInfo.innerHTML = `
+                <div class="info-item">
+                    <div class="info-label">Username</div>
+                    <div class="info-value">${selectedUsername}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Password</div>
+                    <div class="info-value">${password}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Login</div>
+                    <div class="info-value">${loginUrl}</div>
+                </div>
+            `;
+            
+            // Atur tombol login
+            loginButton.href = loginUrl;
+        }
+        
+        // Fungsi untuk menampilkan script menu
+        function showScriptMenu() {
+            showLoadingScreen(3, () => {
+                hideAllScreens();
+                scriptMenu.style.display = 'block';
+            });
+        }
+        
+        // Fungsi untuk menampilkan script WA menu
+        function showScriptWAMenu() {
+            hideAllScreens();
+            scriptWAMenu.style.display = 'block';
+        }
+        
+        // Fungsi untuk membuka WhatsApp dengan pesan yang telah diformat
+        function openWhatsApp() {
+            const phoneNumber = "6281563739457";
+            const message = `ASSALAMUALAIKUM, MIN MAU ORDER PANEL ${selectedProduct.name} ${selectedProduct.price}`;
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            
+            window.open(whatsappURL, '_blank');
+        }
+        
+        // Fungsi untuk membuka WhatsApp konfirmasi DANA
+        function openDanaConfirmationWhatsApp() {
+            const phoneNumber = "6281563739457";
+            const message = `ASSALAMUALAIKUM, MIN SAYA SUDAH TRANSFER DANA UNTUK PANEL ${selectedProduct.name} ${selectedProduct.price}\nUsername: ${selectedUsername}`;
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            
+            window.open(whatsappURL, '_blank');
+        }
+        
+        // Fungsi untuk menyalin teks ke clipboard
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showNotification("Nomor DANA berhasil disalin!");
+            }).catch(err => {
+                console.error('Gagal menyalin: ', err);
+                showNotification("Gagal menyalin nomor, silakan salin manual");
+            });
+        }
+        
+        // Event Listeners untuk menu utama
+        panelMenuBtn.addEventListener('click', () => {
+            loadProducts();
+            showPanelMenu();
+        });
+        
+        scriptMenuBtn.addEventListener('click', () => {
+            loadScriptMainOptions();
+            showScriptMenu();
+        });
+        
+        // Event Listeners untuk menu tambahan - Hanya RESELLER dan ADMIN
+        resellerPanelBtn.addEventListener('click', () => {
+            showNotification("PRODUK INI BELUM TERSEDIA");
+        });
+        
+        adminPanelBtn.addEventListener('click', () => {
+            showNotification("PRODUK INI BELUM TERSEDIA");
+        });
+        
+        // Event Listener untuk submit username
+        submitUsernameBtn.addEventListener('click', () => {
+            const username = usernameInput.value.trim();
+            
+            if (!username) {
+                showNotification("Harap masukkan username!");
+                return;
+            }
+            
+            if (username.length < 3) {
+                showNotification("Username minimal 3 karakter!");
+                return;
+            }
+            
+            selectedUsername = username;
+            showPaymentScreen();
+        });
+        
+        // Event Listener untuk input username (enter key)
+        usernameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                submitUsernameBtn.click();
+            }
+        });
+        
+        // Event Listeners untuk pembayaran
+        buyViaWa.addEventListener('click', openWhatsApp);
+        
+        buyViaApk.addEventListener('click', () => {
+            showApkPaymentScreen();
+        });
+        
+        buyViaQris.addEventListener('click', () => {
+            showQrisScreen();
+        });
+        
+        buyViaDana.addEventListener('click', () => {
+            showDanaScreen();
+        });
+        
+        copyDanaBtn.addEventListener('click', () => {
+            copyToClipboard(danaNumber);
+        });
+        
+        confirmDanaPaymentBtn.addEventListener('click', () => {
+            openDanaConfirmationWhatsApp();
+        });
+        
+        // Event Listeners untuk tombol kembali
+        backFromPanelBtn.addEventListener('click', backToMainMenu);
+        backFromUsernameBtn.addEventListener('click', () => {
+            usernameScreen.style.display = 'none';
+            panelMenu.style.display = 'block';
+        });
+        backFromPaymentBtn.addEventListener('click', () => {
+            paymentScreen.style.display = 'none';
+            panelMenu.style.display = 'block';
+        });
+        backFromApkPaymentBtn.addEventListener('click', () => {
+            apkPaymentScreen.style.display = 'none';
+            paymentScreen.style.display = 'block';
+        });
+        backFromDanaBtn.addEventListener('click', () => {
+            danaScreen.style.display = 'none';
+            apkPaymentScreen.style.display = 'block';
+        });
+        backFromQrisBtn.addEventListener('click', () => {
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            qrisScreen.style.display = 'none';
+            apkPaymentScreen.style.display = 'block';
+        });
+        backToMainFromSuccessBtn.addEventListener('click', backToMainMenu);
+        backFromScriptBtn.addEventListener('click', backToMainMenu);
+        backFromScriptWABtn.addEventListener('click', () => {
+            scriptWAMenu.style.display = 'none';
+            scriptMenu.style.display = 'block';
+        });
+        
+        // Inisialisasi produk dan opsi script saat halaman dimuat
+        loadProducts();
+        loadScriptMainOptions();
+        loadScriptWAOptions();
+    </script>
+</body>
+</html>
